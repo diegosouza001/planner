@@ -40,6 +40,10 @@ const NAV: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: 'Ajustes',
+    items: [{ href: '/aparencia', icon: 'palette', label: 'Aparência', short: 'Tema' }],
+  },
+  {
     title: 'Escritório',
     items: [
       { href: '/escritorio', icon: 'briefcase', label: 'Escritório', only: 'portrait' },
