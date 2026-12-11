@@ -1,7 +1,9 @@
 # Run from the repository root; see README.md in this directory.
 services:
   yuvomi:
-    image: ghcr.io/ulsklyc/yuvomi:latest
+    # Built from this repository (API + planner web app).
+    build: ../..
+    image: planner:local
     restart: unless-stopped
     env_file:
       - .env
@@ -21,11 +23,11 @@ services:
       - ${MODULES_DIR:-./modules}:/app/modules
       - ${DOCUMENT_STORAGE_LOCAL_DIR:-./documents}:${DOCUMENT_STORAGE_LOCAL_PATH:-/documents}
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 90s
   caddy:
     # Pinned by version and digest; Dependabot (docker-compose) proposes updates.
     image: caddy:2.11.7@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e
