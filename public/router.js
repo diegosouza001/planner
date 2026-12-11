@@ -294,7 +294,7 @@ function updateThemeColorForRoute(route) {
     setThemeColor(route.thirdPartyModule.accent, route.thirdPartyModule.accent);
     return;
   }
-  setThemeColor('#F5F3ED', '#191816');
+  setThemeColor('#FFFFFF', '#191816');
 }
 
 // --------------------------------------------------------
@@ -5847,7 +5847,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
 (async () => {
   try {
     // Vorab-Theme-Anwendung ohne Abhängigkeit von window.yuvomi
-    const stored = localStorage.getItem('yuvomi-theme');
+    const stored = localStorage.getItem('yuvomi-theme') || 'light';
     if (stored === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     } else if (stored === 'light') {

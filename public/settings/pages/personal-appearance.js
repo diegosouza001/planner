@@ -90,7 +90,7 @@ function safeStorageRemove(key) {
 }
 
 function currentTheme() {
-  return safeStorageGet('yuvomi-theme', 'system') || 'system';
+  return safeStorageGet('yuvomi-theme', 'light') || 'light';
 }
 
 function formatOptions(selected) {

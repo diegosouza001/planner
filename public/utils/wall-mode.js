@@ -171,7 +171,7 @@ export function isWallActive() {
  * wiederherstellen wollen.
  */
 function restoreUserTheme() {
-  const stored = safeGet(THEME_KEY);
+  const stored = safeGet(THEME_KEY) || 'light';
   if (stored === 'dark' || stored === 'light') {
     document.documentElement.setAttribute('data-theme', stored);
   } else {
