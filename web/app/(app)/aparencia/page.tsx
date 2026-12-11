@@ -1,10 +1,30 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Page } from '@/components/ui';
-import { ACCENTS, DEFAULT_THEME, type Mode, SIZES, type Size, type Theme, loadTheme, saveTheme } from '@/lib/theme';
+import {
+  ACCENTS, DEFAULT_THEME, DENSITIES, FONTS, MODES, PRESETS, RADII, SIZES, SURFACES, type Size, type Theme,
+  loadTheme, saveTheme,
+} from '@/lib/theme';
 
-const MODES: [Mode, string][] = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+function Choice<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void;
+}) {
+  return (
+    <section className="card theme-block">
+      <h2>{label}</h2>
+      <div className="theme-options" role="radiogroup" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button key={v} role="radio" aria-checked={value === v} onClick={() => onChange(v)}>{text}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="card theme-block"><h2>{title}</h2>{children}</section>;
+}
 
 export default function Appearance() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
@@ -15,20 +35,20 @@ export default function Appearance() {
     setTheme(next);
     saveTheme(next);
   }
+  const sizes = (Object.keys(SIZES) as Size[]).map((k): [Size, string] => [k, SIZES[k].label]);
 
   return (
     <Page title="Aparência" actions={<button onClick={() => change(DEFAULT_THEME)}>Restaurar padrão</button>}>
-      <section className="card theme-block">
-        <h2>Modo</h2>
-        <div className="theme-options" role="radiogroup" aria-label="Modo">
-          {MODES.map(([value, label]) => (
-            <button key={value} role="radio" aria-checked={theme.mode === value} onClick={() => change({ mode: value })}>{label}</button>
-          ))}
+      <Block title="Temas prontos">
+        <div className="theme-options">
+          {PRESETS.map((p) => <button key={p.name} onClick={() => change({ ...DEFAULT_THEME, ...p.theme })}>{p.name}</button>)}
         </div>
-      </section>
+      </Block>
 
-      <section className="card theme-block">
-        <h2>Cor de destaque</h2>
+      <Choice label="Modo" value={theme.mode} options={MODES} onChange={(mode) => change({ mode })} />
+      <Choice label="Fundo" value={theme.surface} options={SURFACES} onChange={(surface) => change({ surface })} />
+
+      <Block title="Cor de destaque">
         <div className="swatches" role="radiogroup" aria-label="Cor de destaque">
           {ACCENTS.map((a) => (
             <button
@@ -41,25 +61,21 @@ export default function Appearance() {
           Outra cor
           <input type="color" value={theme.accent} onChange={(e) => change({ accent: e.target.value })} />
         </label>
-      </section>
+      </Block>
 
-      <section className="card theme-block">
-        <h2>Tamanho do texto</h2>
-        <div className="theme-options" role="radiogroup" aria-label="Tamanho do texto">
-          {(Object.keys(SIZES) as Size[]).map((value) => (
-            <button key={value} role="radio" aria-checked={theme.size === value} onClick={() => change({ size: value })}>{SIZES[value].label}</button>
-          ))}
-        </div>
-      </section>
+      <Choice label="Fonte" value={theme.font} options={FONTS} onChange={(font) => change({ font })} />
+      <Choice label="Tamanho do texto" value={theme.size} options={sizes} onChange={(size) => change({ size })} />
+      <Choice label="Cantos" value={theme.radius} options={RADII} onChange={(radius) => change({ radius })} />
+      <Choice label="Espaçamento" value={theme.density} options={DENSITIES} onChange={(density) => change({ density })} />
 
-      <section className="card theme-block">
-        <h2>Prévia</h2>
+      <Block title="Prévia">
         <div className="row">
           <button className="primary">Botão principal</button>
           <button>Botão comum</button>
           <span className="badge hot">Destaque</span>
         </div>
-      </section>
+        <input placeholder="Campo de texto" aria-label="Campo de texto" style={{ marginTop: '.75rem' }} />
+      </Block>
       <p className="theme-note">As escolhas valem só neste aparelho.</p>
     </Page>
   );
