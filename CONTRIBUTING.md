@@ -70,7 +70,10 @@ cp .env.example .env
 npm run dev
 ```
 
-`npm run dev` starts two processes and keeps them together: Vite's dev server on
+`npm run dev` starts the React + TypeScript app in `web/` (Next on
+[http://localhost:3001](http://localhost:3001), with the API server on port 3000);
+`npm run dev:tablet` does the same, reachable from other devices on the network.
+`npm run dev:legacy` starts the older Vite setup: two processes kept together, Vite's dev server on
 [http://localhost:5173](http://localhost:5173), which serves the sources under `public/` with
 hot reload, and the Express server on port 3000 with `--watch`, which Vite proxies for the API,
 the feeds and `/sw.js`. Open the app on **5173**; the service worker does not register there.

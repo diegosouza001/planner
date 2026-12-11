@@ -1,0 +1,28 @@
+{
+  "name": "planner-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tools": "node scripts/fetch-tools.mjs",
+    "tools:pdfcraft-tool": "node scripts/build-pdfcraft-tool.mjs",
+    "predev": "node scripts/fetch-tools.mjs",
+    "predev:tablet": "node scripts/fetch-tools.mjs",
+    "prebuild": "node scripts/fetch-tools.mjs",
+    "dev": "node dev.ts",
+    "dev:tablet": "node dev.ts --lan",
+    "build": "next build",
+    "start": "next start -p 3001 -H 127.0.0.1",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

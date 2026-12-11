@@ -77,7 +77,7 @@
    * -------------------------------------------------------- */
   --_neutral-50:  #FBFAF7;
   --neutral-50:   var(--_neutral-50);
-  --_neutral-100: #F5F3ED;   /* Grouped Background — warmes Papier, L=0.8962 */
+  --_neutral-100: #FFFFFF;   /* Grouped Background: white */
   --neutral-100:  var(--_neutral-100);
   --_neutral-150: #EDEAE3;   /* Inset-Well — 1.20:1 unter Weiß */
   --neutral-150:  var(--_neutral-150);

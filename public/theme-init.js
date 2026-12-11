@@ -30,7 +30,7 @@
 })();
 
 (function() {
-  var stored = localStorage.getItem('yuvomi-theme');
+  var stored = localStorage.getItem('yuvomi-theme') || 'light';
   if (stored === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
   } else if (stored === 'light') {
