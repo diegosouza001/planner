@@ -33,6 +33,11 @@ const config: NextConfig = {
     ];
   },
   turbopack: { root: import.meta.dirname },
+  // The Docker image runs .next/standalone/server.js (scripts/start.mjs): no next.config.ts
+  // to compile and only the traced node_modules at runtime. Rewrites are fixed at build time,
+  // so API_URL must be set then if the API is not on 127.0.0.1:3000.
+  output: 'standalone',
+  outputFileTracingRoot: import.meta.dirname,
   // The floating dev badge would cover the bottom navigation in portrait.
   devIndicators: false,
 };

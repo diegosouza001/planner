@@ -4,5 +4,5 @@
 }
 
 {$YUVOMI_DOMAIN} {
-	reverse_proxy yuvomi:3000
+	reverse_proxy yuvomi:3001
 }

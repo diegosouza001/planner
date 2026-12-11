@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y \
     python3 \
     make \
     g++ \
+    unzip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -45,6 +46,18 @@ RUN npm prune --omit=dev
 COPY scripts/check-runtime-deps.mjs ./scripts/
 RUN node scripts/check-runtime-deps.mjs
 
+# Planner web app (Next.js, web/). Its prebuild downloads the office tools
+# (web/scripts/fetch-tools.mjs, pinned by SHA-256), so the build needs internet
+# and unzip. output: 'standalone' leaves a self-contained server in
+# .next/standalone; static files and public/ are copied next to it.
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY web/package.json web/package-lock.json ./web/
+RUN npm --prefix web ci
+COPY web/ ./web/
+RUN npm --prefix web run build \
+    && cp -r web/.next/static web/.next/standalone/.next/static \
+    && cp -r web/public web/.next/standalone/public
+
 # ---- Runtime stage ----
 FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
@@ -66,7 +79,11 @@ COPY --from=build /app/dist ./dist
 COPY package.json package-lock.json setup.js LICENSE CHANGELOG.md ./
 COPY server/ ./server/
 COPY public/ ./public/
-COPY scripts/check-runtime-deps.mjs ./scripts/
+COPY scripts/check-runtime-deps.mjs scripts/start.mjs ./scripts/
+
+# Planner web app: the standalone Next server, started by scripts/start.mjs.
+COPY --from=build /app/web/.next/standalone ./web
+ENV NEXT_TELEMETRY_DISABLED=1
 
 # Daten-Volume-Verzeichnisse anlegen (Permissions werden zur Laufzeit gesetzt)
 RUN mkdir -p /data /backups /app/modules /documents
@@ -95,7 +112,14 @@ RUN chmod +x /entrypoint.sh
 ARG APP_BUILD_REVISION
 ENV APP_BUILD_REVISION=${APP_BUILD_REVISION}
 
-EXPOSE 3000
+# Only the web app is published: the API stays on 127.0.0.1:3000 inside the
+# container and Next forwards /api to it (scripts/start.mjs). Coolify/Traefik
+# points the domain at port 3001.
+EXPOSE 3001
+
+# Through Next to the API, so it checks both processes.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.WEB_PORT||3001)+'/api/v1/version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["node", "server/index.js"]
+CMD ["node", "scripts/start.mjs"]
